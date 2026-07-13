@@ -79,7 +79,7 @@ function getPasswordStrength(value) {
   return { score, label: labels[score] };
 }
 
-// TOAST 
+//TOAST 
 
 const ToastContext = createContext(null);
 let idCounter = 0;
@@ -218,7 +218,7 @@ const FormField = forwardRef(function FormField(
   );
 });
 
-// PASSWORD TOGGLE
+// PASSWORD TOGGLE 
 
 function PasswordToggle({ visible, onToggle, targetId }) {
   return (
@@ -284,7 +284,7 @@ function PasswordStrengthMeter({ password }) {
   );
 }
 
-//LEDGER PANEL 
+// LEDGER PANEL
 
 function LedgerPanel({ eyebrow, title, blurb, completed, total }) {
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
@@ -322,9 +322,10 @@ function LedgerPanel({ eyebrow, title, blurb, completed, total }) {
   );
 }
 
-//LOGIN
+//LOGIN 
 
 const loginInitialValues = { email: "", password: "" };
+const LOGIN_FIELD_ORDER = ["email", "password"];
 
 function Login({ onNavigateToSignup }) {
   const [values, setValues] = useState(loginInitialValues);
@@ -347,7 +348,7 @@ function Login({ onNavigateToSignup }) {
   );
 
   const isValid = !errors.email && !errors.password;
-  const completedCount = ["email", "password"].filter((k) => !errors[k]).length;
+  const completedCount = LOGIN_FIELD_ORDER.filter((k) => !errors[k]).length;
 
   const handleChange = (field) => (e) => {
     setValues((prev) => ({ ...prev, [field]: e.target.value }));
@@ -359,11 +360,11 @@ function Login({ onNavigateToSignup }) {
   };
 
   const focusFirstInvalid = () => {
-    const order = ["email", "password"];
-    const firstInvalid = order.find((f) => errors[f]);
+    const firstInvalid = LOGIN_FIELD_ORDER.find((f) => errors[f]);
     if (firstInvalid && fieldRefs[firstInvalid]?.current) {
       fieldRefs[firstInvalid].current.focus();
     }
+    return firstInvalid;
   };
 
   const handleSubmit = async (e) => {
@@ -373,8 +374,10 @@ function Login({ onNavigateToSignup }) {
     setTouched({ email: true, password: true });
 
     if (!isValid) {
-      focusFirstInvalid();
-      showToast("Please fix the errors before continuing.", "error");
+      const firstInvalidField = focusFirstInvalid();
+      // Show the *specific* validation message in the toast, not a generic one.
+      const specificMessage = errors[firstInvalidField] || "Please fix the errors before continuing.";
+      showToast(specificMessage, "error");
       return;
     }
 
@@ -483,7 +486,7 @@ function Login({ onNavigateToSignup }) {
   );
 }
 
-//SIGNUP
+//SIGNUP 
 
 const signupInitialValues = {
   fullName: "",
@@ -549,6 +552,7 @@ function Signup({ onNavigateToLogin }) {
     if (firstInvalid && refs[firstInvalid]?.current) {
       refs[firstInvalid].current.focus();
     }
+    return firstInvalid;
   };
 
   const handleSubmit = async (e) => {
@@ -558,8 +562,10 @@ function Signup({ onNavigateToLogin }) {
     setTouched(FIELD_ORDER.reduce((acc, f) => ({ ...acc, [f]: true }), {}));
 
     if (!isValid) {
-      focusFirstInvalid();
-      showToast("Please fix the errors before continuing.", "error");
+      const firstInvalidField = focusFirstInvalid();
+      // Show the *specific* validation message in the toast, not a generic one.
+      const specificMessage = errors[firstInvalidField] || "Please fix the errors before continuing.";
+      showToast(specificMessage, "error");
       return;
     }
 
@@ -749,7 +755,7 @@ function Signup({ onNavigateToLogin }) {
   );
 }
 
-//app
+//APP 
 
 export default function App() {
   const [page, setPage] = useState("login");
